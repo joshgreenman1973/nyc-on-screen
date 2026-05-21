@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>New York City on screen — a century of filming locations</title>
+  <meta name="description" content="A searchable map of where movies and television have filmed in New York City, from King Kong in 1933 to today. Scrub through a century and watch the camera's eye move across the city." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23111'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23e8b84b' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23e8b84b'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>New York City on screen</h1>
+          <p class="tagline">A century of filming locations, 1933 to today</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search">
+          <input id="search" type="search" placeholder="Search a film, show, place or neighborhood" autocomplete="off" aria-label="Search filming locations" />
+        </div>
+        <button id="permits-btn" class="ghost-btn toggle-btn" type="button" aria-pressed="false">
+          <i class="toggle-dot"></i>Filming now
+        </button>
+        <button id="about-btn" class="ghost-btn" type="button">About</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div id="map" role="application" aria-label="Map of New York City filming locations"></div>
+
+      <aside class="era-panel" id="era-panel" aria-live="polite">
+        <div class="era-kicker">The camera's eye</div>
+        <h2 class="era-title" id="era-title">Every era</h2>
+        <p class="era-blurb" id="era-blurb"></p>
+        <div class="era-stat" id="era-stat"></div>
+      </aside>
+
+      <div class="legend" id="legend">
+        <span class="legend-item"><i class="dot film"></i>Film</span>
+        <span class="legend-item"><i class="dot tv"></i>Television</span>
+        <span class="legend-item permit-legend" id="permit-legend" hidden><i class="dot permit"></i>Permits, 2024 to now</span>
+      </div>
+
+      <div class="results" id="results" hidden>
+        <div class="results-head">
+          <span id="results-count"></span>
+          <button id="results-clear" class="text-btn" type="button">Clear</button>
+        </div>
+        <ul id="results-list"></ul>
+      </div>
+    </main>
+
+    <section class="timeline" id="timeline">
+      <div class="timeline-controls">
+        <button id="play-btn" class="play-btn" type="button" aria-label="Play through the decades">
+          <span class="play-icon"></span>
+        </button>
+        <div class="timeline-readout">
+          <span class="readout-decade" id="readout-decade">All eras</span>
+          <span class="readout-sub" id="readout-sub">123 locations across the century</span>
+        </div>
+        <div class="filters" id="type-filters">
+          <button class="chip is-active" data-type="all" type="button">All</button>
+          <button class="chip" data-type="film" type="button">Film</button>
+          <button class="chip" data-type="tv" type="button">TV</button>
+        </div>
+      </div>
+
+      <div class="scrubber" id="scrubber">
+        <div class="scrubber-track" id="scrubber-track"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="about-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <button class="modal-close" id="about-close" type="button" aria-label="Close">&times;</button>
+      <h2 id="about-title">About this map</h2>
+      <div class="modal-body" id="about-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
