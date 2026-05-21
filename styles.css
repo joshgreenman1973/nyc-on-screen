@@ -119,9 +119,21 @@ html, body {
   background: var(--panel); color: var(--text);
   border-radius: 12px; border: 1px solid var(--line);
   box-shadow: var(--shadow);
+  overflow: hidden; padding: 0;
 }
 .leaflet-popup-tip { background: var(--panel); border: 1px solid var(--line); }
-.leaflet-popup-content { margin: 14px 16px; font-family: var(--sans); }
+.leaflet-popup-content { margin: 0; font-family: var(--sans); width: 270px !important; }
+.popup { padding: 0 0 14px; }
+.popup-img { position: relative; margin: 0 0 10px; border-radius: 11px 11px 0 0; overflow: hidden; line-height: 0; background: #0a0a0c; }
+.popup-img img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.popup-img-credit {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  font-size: 10px; color: #cfc7b8; line-height: 1.2;
+  padding: 10px 10px 5px; text-align: right;
+  background: linear-gradient(0deg, rgba(0,0,0,.75), rgba(0,0,0,0));
+}
+.popup > .popup-title, .popup > .popup-place, .popup > .popup-addr, .popup > .popup-scene, .popup > .popup-note { margin-left: 16px; margin-right: 16px; }
+.popup:not(:has(.popup-img)) > .popup-title { margin-top: 14px; }
 .popup-title { font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.15; margin: 0 0 2px; }
 .popup-year { color: var(--gold); font-weight: 600; font-size: 13px; }
 .popup-type { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-left: 6px; }

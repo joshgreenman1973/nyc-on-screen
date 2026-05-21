@@ -31,6 +31,10 @@ The 123 locations in `data/locations.json` were assembled by hand from widely do
 - **scene** — a short description of what was filmed there
 - **note** — an optional flag for approximate or unusual cases
 
+### Images
+
+Each location popup shows a promotional poster or backdrop from The Movie Database (TMDB). These are studio promotional images that TMDB makes available for application use; they are **not** frames of the actual filmed location. Images are matched once at build time by `scripts/enrich_tmdb.py`, which writes the public image URLs into `data/locations.json`. No application key is stored in the repository or exposed to visitors, and the images load from TMDB's keyless public image service. This product uses the TMDB interface but is not endorsed or certified by TMDB.
+
 ### Geocoding
 
 Coordinates were placed by hand against known addresses and landmarks, accurate to the block or building. For a small number of early or demolished locations the exact streetscape no longer exists (for example the *West Side Story* tenements cleared to build Lincoln Center); these are marked approximate and carry a note in their map popup.

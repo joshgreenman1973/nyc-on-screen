@@ -172,8 +172,14 @@ function render() {
 
 function popupHtml(l) {
   const typeLabel = l.type === "tv" ? "Television" : "Film";
+  const img = l.backdrop || l.poster;
+  const imgHtml = img
+    ? `<div class="popup-img"><img src="${esc(img)}" alt="${esc(l.title)} promotional image" loading="lazy" />
+        <span class="popup-img-credit">Promotional image, The Movie Database</span></div>`
+    : "";
   return `
     <div class="popup">
+      ${imgHtml}
       <h3 class="popup-title">${esc(l.title)} <span class="popup-year">${l.year}</span><span class="popup-type">${typeLabel}</span></h3>
       <p class="popup-place">${esc(l.place)}</p>
       ${l.address ? `<p class="popup-addr">${esc(l.address)}${l.neighborhood ? ", " + esc(l.neighborhood) : ""} — ${esc(l.borough)}</p>` : ""}
@@ -350,6 +356,7 @@ function buildAboutContent() {
       <li>Coordinates are accurate to the block or building. A few early or demolished locations are approximate and flagged in their popups.</li>
       <li>Only the five boroughs are included. Productions famously set in New York City but shot elsewhere are left off the map.</li>
       <li>This is a curated selection of well-documented, iconic locations, not a complete index. A wider historical net and the modern permit layer are planned next.</li>
+      <li>The images in each popup are promotional posters and backdrops from The Movie Database, not frames of the actual filmed location. They are loaded from the public image service.</li>
     </ul>
     <p>Full sources and assumptions are in the project's methodology document.</p>
   `;
