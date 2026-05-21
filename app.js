@@ -346,7 +346,7 @@ function wireControls() {
 function buildAboutContent() {
   const total = LOCS.length;
   $("#about-body").innerHTML = `
-    <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from <em>King Kong</em> in 1933 to the present. The timeline at the bottom lets you scrub through the decades and watch where the camera pointed migrate across the five boroughs.</p>
+    <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from the silent-era <em>Speedy</em> (1928) to the present. The timeline at the bottom lets you scrub through the decades and watch where the camera pointed migrate across the five boroughs.</p>
     <h3>What you are looking at</h3>
     <p>${total} canonical filming locations, each researched and geocoded to the block or building. Press play to move through the eras automatically, search for a title or neighborhood, or filter to film or television.</p>
     <h3>Why this is hard</h3>

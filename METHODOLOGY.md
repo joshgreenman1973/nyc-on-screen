@@ -4,7 +4,7 @@ A plain-language account of where the data comes from, how it was built, what is
 
 ## What this project is
 
-A searchable map of canonical movie and television filming locations in New York City, spanning from *King Kong* (1933) to the present, with a timeline that lets you scrub through the decades and watch where the camera pointed move across the city.
+A searchable map of canonical movie and television filming locations in New York City, spanning from the silent-era *Speedy* (1928) to the present, with a timeline that lets you scrub through the decades and watch where the camera pointed move across the city.
 
 It is a curated, hand-built selection of well-documented, iconic locations. It is not a complete index of every production ever shot in the city.
 
@@ -21,7 +21,7 @@ So a deep, complete, searchable historical film map genuinely does not exist, be
 
 ### The curated layer (this version)
 
-The 139 locations in `data/locations.json` were assembled by hand from widely documented film and television history. Each entry records:
+The 159 locations in `data/locations.json` were assembled by hand from widely documented film and television history. Each entry records:
 
 - **title** and **year** — the production and its release year
 - **type** — film or television
