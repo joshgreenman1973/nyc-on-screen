@@ -21,7 +21,7 @@ So a deep, complete, searchable historical film map genuinely does not exist, be
 
 ### The curated layer (this version)
 
-The 123 locations in `data/locations.json` were assembled by hand from widely documented film and television history. Each entry records:
+The 139 locations in `data/locations.json` were assembled by hand from widely documented film and television history. Each entry records:
 
 - **title** and **year** — the production and its release year
 - **type** — film or television
