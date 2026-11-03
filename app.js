@@ -5,7 +5,7 @@ const DECADES = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const ERAS = {
   all: {
     title: "Every era",
-    blurb: "More than a century of New York filming locations, mapped to the block. Scrub the timeline below to see where the camera pointed, decade by decade.",
+    blurb: "Nearly a century of New York filming locations, mapped to the block. Scrub the timeline below to see where the camera pointed, decade by decade.",
   },
   1930: {
     title: "The skyline speaks",
