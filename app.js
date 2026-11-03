@@ -5,7 +5,7 @@ const DECADES = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const ERAS = {
   all: {
     title: "Every era",
-    blurb: "More than a century of New York stories, mapped to the block. Scrub the timeline below to watch where the camera pointed move across the city, decade by decade.",
+    blurb: "More than a century of New York filming locations, mapped to the block. Scrub the timeline below to see where the camera pointed, decade by decade.",
   },
   1930: {
     title: "The skyline speaks",
@@ -17,27 +17,27 @@ const ERAS = {
   },
   1950: {
     title: "Neon and shadow",
-    blurb: "Times Square noir and Midtown power lunches. Sweet Smell of Success and a billowing white dress over a subway grate fix the city as a place of glamour edged with menace.",
+    blurb: "Times Square noir and Midtown power lunches, from Sweet Smell of Success to a billowing white dress over a subway grate.",
   },
   1960: {
     title: "Uptown glamour, first cracks",
-    blurb: "Holly Golightly window-shops at Tiffany's while West Side Story dances through tenements being torn down for Lincoln Center. The polished city and the disappearing one share the frame.",
+    blurb: "Holly Golightly window-shops at Tiffany's while West Side Story dances through tenements being torn down for Lincoln Center.",
   },
   1970: {
     title: "The dangerous city",
-    blurb: "Fiscal crisis, graffiti and grindhouse. The French Connection, Taxi Driver, Dog Day Afternoon and Saturday Night Fever find their charge in a broke, gritty New York the camera cannot stop watching.",
+    blurb: "Fiscal crisis, graffiti and grindhouse. The French Connection, Taxi Driver, Dog Day Afternoon and Saturday Night Fever are shot on the streets of a broke, gritty city.",
   },
   1980: {
     title: "Money and the margins",
-    blurb: "Wall Street greed and Bedford-Stuyvesant heat. As Gordon Gekko works the Financial District, hip-hop is born in the Bronx and Do the Right Thing turns one Brooklyn block into the whole country.",
+    blurb: "Wall Street greed and Bedford-Stuyvesant heat. As Gordon Gekko works the Financial District, hip-hop is born in the Bronx and Do the Right Thing plays out on a single Brooklyn block.",
   },
   1990: {
     title: "The rom-com city",
-    blurb: "Crime falls and the camera relaxes. Nora Ephron's Upper West Side, Katz's Deli and a Friends stoop in the West Village recast New York as warm, walkable and safe enough to fall in love in.",
+    blurb: "Crime falls and the camera relaxes. Nora Ephron's Upper West Side, Katz's Deli and a Friends stoop in the West Village show a warmer, safer city.",
   },
   2000: {
     title: "After the towers",
-    blurb: "Spider-Man swings over a tourist Manhattan while 25th Hour mourns the wound downtown. The decade looks at the skyline and sees both a playground and an elegy.",
+    blurb: "Spider-Man swings over a tourist Manhattan while 25th Hour dwells on ground zero.",
   },
   2010: {
     title: "Prestige and tax credits",
@@ -45,7 +45,7 @@ const ERAS = {
   },
   2020: {
     title: "The streaming city",
-    blurb: "The camera keeps multiplying. In the Heights fills a Washington Heights pool and Only Murders haunts an Upper West Side co-op as prestige series treat the whole city as a standing set.",
+    blurb: "In the Heights fills a Washington Heights pool and Only Murders haunts an Upper West Side co-op as prestige series treat the whole city as a standing set.",
   },
 };
 
@@ -346,16 +346,16 @@ function wireControls() {
 function buildAboutContent() {
   const total = LOCS.length;
   $("#about-body").innerHTML = `
-    <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from the silent-era <em>Speedy</em> (1928) to the present. The timeline at the bottom lets you scrub through the decades and watch where the camera pointed migrate across the five boroughs.</p>
+    <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from the silent-era <em>Speedy</em> (1928) to the present. The timeline at the bottom lets you scrub through the decades to see where the camera pointed in the five boroughs.</p>
     <h3>What you are looking at</h3>
     <p>${total} canonical filming locations, each researched and geocoded to the block or building. Press play to move through the eras automatically, search for a title or neighborhood, or filter to film or television.</p>
     <h3>Why this is hard</h3>
-    <p>New York City's open Film Permits dataset only goes back to about 2011, so it cannot see <em>The French Connection</em>, <em>Breakfast at Tiffany's</em> or the postwar location pictures that made the city a film set. The pre-2011 history is scattered across crowd-sourced databases, fan sites and books. This map's value is the assembly: stitching that history into one place.</p>
+    <p>New York City's open Film Permits dataset only goes back to about 2011, so it cannot see <em>The French Connection</em>, <em>Breakfast at Tiffany's</em> or the postwar location pictures shot on its streets. The pre-2011 history is scattered across crowd-sourced databases, fan sites and books. This map assembles that history in one place.</p>
     <h3>Method and limits</h3>
     <ul>
       <li>Coordinates are accurate to the block or building. A few early or demolished locations are approximate and flagged in their popups.</li>
       <li>Only the five boroughs are included. Productions famously set in New York City but shot elsewhere are left off the map.</li>
-      <li>This is a curated selection of well-documented, iconic locations, not a complete index. A wider historical net and the modern permit layer are planned next.</li>
+      <li>This is a curated selection of well-documented, well-known locations, not a complete index. A wider historical net and the modern permit layer are planned next.</li>
       <li>The images in each popup are promotional posters and backdrops from The Movie Database, not frames of the actual filmed location. They are loaded from the public image service.</li>
     </ul>
     <p>Full sources and assumptions are in the project's methodology document.</p>

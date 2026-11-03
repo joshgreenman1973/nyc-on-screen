@@ -1,21 +1,21 @@
 # New York City on screen — methodology
 
-A plain-language account of where the data comes from, how it was built, what is included and excluded, and where the limits are. Nothing here is a black box.
+A plain-language account of where the data comes from, how it was built, what is included and excluded and where the limits are.
 
 ## What this project is
 
 A searchable map of canonical movie and television filming locations in New York City, spanning from the silent-era *Speedy* (1928) to the present, with a timeline that lets you scrub through the decades and watch where the camera pointed move across the city.
 
-It is a curated, hand-built selection of well-documented, iconic locations. It is not a complete index of every production ever shot in the city.
+It is a curated, hand-built selection of well-documented, well-known locations. It is not a complete index of every production ever shot in the city.
 
 ## Why a complete historical film map does not already exist
 
 Two kinds of New York film maps exist today, and neither is what this project is:
 
 1. **Curated greatest-hits maps** (walking-tour blogs, classic-cinema sites). Lovely but hand-built, finite and tourist-facing. A couple hundred iconic spots, not searchable, not complete.
-2. **Permit-data maps.** These plot New York City's open Film Permits dataset. The catch: that dataset only begins around 2011. It cannot see *The French Connection* (1971), *The Apartment* (1960), *On the Town* (1949) or anything earlier.
+2. **Permit-data maps.** These plot New York City's open Film Permits dataset. That dataset only begins around 2011. It cannot see *The French Connection* (1971), *The Apartment* (1960), *On the Town* (1949) or anything earlier.
 
-So a deep, complete, searchable historical film map genuinely does not exist, because the history is hard. There is no single dataset. Pre-2011 locations are scattered across crowd-sourced filming-location pages, Wikidata, fan sites, the American Film Institute Catalog and books. The value of this project is the assembly: stitching that history into one searchable place.
+So no complete, searchable historical film map exists: there is no single dataset. Pre-2011 locations are scattered across crowd-sourced filming-location pages, Wikidata, fan sites, the American Film Institute Catalog and books. This project assembles that history in one searchable place.
 
 ## Data sources
 
@@ -47,15 +47,15 @@ The free New York City GeoSearch geocoder (`geosearch.planninglabs.nyc`) was use
 
 **Excluded, and why:**
 
-- Productions famously *set* in New York City but *shot* elsewhere. For example *On the Waterfront* (Hoboken, New Jersey), *Gangs of New York* (built at Cinecitta in Rome) and most of *Mad Men* (Los Angeles soundstages). These belong to the city's imagination, not its streets, so they are left off the map.
+- Productions famously *set* in New York City but *shot* elsewhere. For example *On the Waterfront* (Hoboken, New Jersey), *Gangs of New York* (built at Cinecitta in Rome) and most of *Mad Men* (Los Angeles soundstages). They are left off the map.
 - Films shot almost entirely on soundstages with only incidental New York exteriors are included only where a real, documented location exists (for example *The Apartment*, flagged accordingly).
 
 ## Known limits
 
-- **Curated, not complete.** This is a selection of iconic, well-sourced locations. Many real filming sites are not yet on the map.
-- **Manhattan-weighted.** Film history itself skews to Manhattan, and so does this set. The outer boroughs are represented but under-represented relative to their actual filming history; widening that coverage is a priority for the next pass.
+- **Curated, not complete.** This is a selection of well-known, well-sourced locations. Many real filming sites are not yet on the map.
+- **Manhattan-weighted.** Film history itself skews to Manhattan, and so does this set. The outer boroughs are represented but under-represented relative to their filming history; widening that coverage is a priority for the next pass.
 - **Block-level precision.** Coordinates locate the block or building, not the exact camera position.
-- **Release year, not shoot year.** The timeline buckets each location by the production's release year, which can trail the actual filming by a year or more.
+- **Release year, not shoot year.** The timeline buckets each location by the production's release year, which can trail the filming by a year or more.
 
 ## Planned next (not yet built)
 
