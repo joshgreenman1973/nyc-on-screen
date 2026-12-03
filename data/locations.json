@@ -26,7 +26,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/lHlnxKL5GbgRibyRFI7n1Ey850i.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/lYfHa1AtkUMtplrKx7SRLHpwonW.jpg",
       "tmdb_matched": "King Kong",
-      "note": "Filmed entirely in Hollywood with miniatures and process shots. The pin marks the building the film made famous, not a camera position."
+      "note": "Filmed entirely in Hollywood with miniatures and process shots. The pin marks the building in the story; no footage was shot there."
     },
     {
       "id": 2,
@@ -103,7 +103,7 @@
       "borough": "Manhattan",
       "lat": 40.7574,
       "lng": -73.97,
-      "scene": "Marilyn Monroe's white dress billows over a subway grate, filmed before a huge late-night crowd.",
+      "scene": "Marilyn Monroe's white dress billows over a subway grate, shot at night before a large crowd.",
       "poster": "https://image.tmdb.org/t/p/w342/4oLqx0QbjWFzWtkxRmDLGH47CUJ.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/yjlg8Gq3TAWlFSUxh7Icey8uM4P.jpg",
       "tmdb_matched": "The Seven Year Itch",
@@ -668,7 +668,7 @@
       "borough": "Brooklyn",
       "lat": 40.6893,
       "lng": -73.9333,
-      "scene": "Sal's Famous Pizzeria and the block that boils over on the hottest day of the year.",
+      "scene": "Sal's Famous Pizzeria and the block where the film's hottest day ends in a riot.",
       "poster": "https://image.tmdb.org/t/p/w342/63rmSDPahrH7C1gEFYzRuIBAN9W.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/oYOZay9hyW3uI5paKWLIYkWZlzv.jpg",
       "tmdb_matched": "Do the Right Thing"
@@ -1459,7 +1459,7 @@
       "borough": "Brooklyn",
       "lat": 40.69039,
       "lng": -73.98985,
-      "scene": "Hijackers hold a subway car for ransom in the gritty, near-bankrupt transit system.",
+      "scene": "Hijackers hold a subway car for ransom.",
       "poster": "https://image.tmdb.org/t/p/w342/vNhywp9w1DVG6BytxKp4kjtaaGC.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/wDLUp63wIE6NeWHAcJkCijhI3M8.jpg",
       "tmdb_matched": "The Taking of Pelham One Two Three",
@@ -1672,7 +1672,7 @@
       "borough": "Manhattan",
       "lat": 40.7649,
       "lng": -73.9786,
-      "scene": "Michael Dorsey, in character as Dorothy, surprises his agent in the famous red-and-gold dining room.",
+      "scene": "Michael Dorsey, dressed as Dorothy, surprises his agent in the restaurant's red-and-gold dining room.",
       "poster": "https://image.tmdb.org/t/p/w342/ngyCzZwb9y5sMUCig5JQT4Y33Q.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/dGRGes6Yw0vK1IymLatHBXGvvpS.jpg",
       "tmdb_matched": "Tootsie"
@@ -1737,7 +1737,7 @@
       "borough": "Brooklyn",
       "lat": 40.68106,
       "lng": -73.95096,
-      "scene": "Spike Lee's warm memory of a 1970s Brooklyn block seen through a young girl's eyes.",
+      "scene": "Spike Lee's story of a 1970s Brooklyn block, told through a young girl's eyes.",
       "poster": "https://image.tmdb.org/t/p/w342/iFqe07F78SO0SIBzWcK4I5MwNvP.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/mIKuvEhBvDf9LGxE9x6m0hDR9Au.jpg",
       "tmdb_matched": "Crooklyn"
@@ -2374,7 +2374,7 @@
       "borough": "Manhattan",
       "lat": 40.7637,
       "lng": -73.9838,
-      "scene": "The rise and fall of the legendary disco.",
+      "scene": "The rise and fall of the Studio 54 disco.",
       "poster": "https://image.tmdb.org/t/p/w342/gLjt54vow8CEOHdgRkQCyXwbq52.jpg",
       "backdrop": "https://image.tmdb.org/t/p/w780/rGaXfUvsnIK32RikoCnYKoYsQNc.jpg",
       "tmdb_matched": "54",

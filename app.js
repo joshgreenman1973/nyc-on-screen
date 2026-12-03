@@ -4,48 +4,48 @@ const DECADES = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 
 const ERAS = {
   all: {
-    title: "Every era",
-    blurb: "Nearly a century of New York filming locations, mapped to the block. Scrub the timeline below to see where the camera pointed, decade by decade.",
+    title: "Every decade",
+    blurb: "Filming locations from 1928 to now, placed at the block or building. Pick a decade on the timeline to see where crews shot in those years.",
   },
   1930: {
-    title: "The skyline speaks",
-    blurb: "Sound is new and cameras are heavy, so the city mostly arrives as a backdrop or a model. King Kong climbs a Hollywood model of the two-year-old Empire State Building. The real streets stay largely off limits.",
+    title: "Mostly studio sets",
+    blurb: "Sound film was new and cameras were heavy, so most New York stories were shot on Hollywood soundstages. King Kong's Empire State Building was a model.",
   },
   1940: {
-    title: "The location revolution",
-    blurb: "The Naked City drags the camera out of the studio and onto real streets and bridges. Postwar New York becomes a documentary subject, from the Macy's parade to the Lower East Side.",
+    title: "Location shooting begins",
+    blurb: "The Naked City (1948) was shot on real Manhattan streets and bridges. Miracle on 34th Street filmed the 1946 Macy's parade.",
   },
   1950: {
-    title: "Neon and shadow",
-    blurb: "Times Square noir and Midtown power lunches, from Sweet Smell of Success to a billowing white dress over a subway grate.",
+    title: "Times Square and Midtown",
+    blurb: "Sweet Smell of Success shot at night around Times Square. Marilyn Monroe's subway-grate scene drew a crowd to Lexington Avenue in 1954.",
   },
   1960: {
-    title: "Uptown glamour, first cracks",
-    blurb: "Holly Golightly window-shops at Tiffany's while West Side Story dances through tenements being torn down for Lincoln Center.",
+    title: "Fifth Avenue and the West Side",
+    blurb: "Breakfast at Tiffany's opens on Fifth Avenue at dawn. West Side Story filmed on tenement blocks that were being cleared for Lincoln Center.",
   },
   1970: {
-    title: "The dangerous city",
-    blurb: "Fiscal crisis, graffiti and grindhouse. The French Connection, Taxi Driver, Dog Day Afternoon and Saturday Night Fever are shot on the streets of a broke, gritty city.",
+    title: "Streets in the fiscal crisis",
+    blurb: "The French Connection, Taxi Driver, Dog Day Afternoon and Saturday Night Fever were shot on city streets during the years of the fiscal crisis.",
   },
   1980: {
-    title: "Money and the margins",
-    blurb: "Wall Street greed and Bedford-Stuyvesant heat. As Gordon Gekko works the Financial District, hip-hop is born in the Bronx and Do the Right Thing plays out on a single Brooklyn block.",
+    title: "Wall Street and Brooklyn",
+    blurb: "Wall Street filmed in the Financial District. Do the Right Thing was shot on one block of Stuyvesant Avenue in Bedford-Stuyvesant.",
   },
   1990: {
-    title: "The rom-com city",
-    blurb: "Crime falls and the camera relaxes. Nora Ephron's Upper West Side, Katz's Deli and a Friends stoop in the West Village show a warmer, safer city.",
+    title: "The Upper West Side and the Village",
+    blurb: "Crime fell through the decade. Nora Ephron's films used the Upper West Side, and the Friends exterior is a building at Bedford and Grove Streets.",
   },
   2000: {
-    title: "After the towers",
-    blurb: "Spider-Man swings over a tourist Manhattan while 25th Hour dwells on ground zero.",
+    title: "After Sept. 11",
+    blurb: "Spider-Man (2002) filmed across Midtown. 25th Hour, released the same year, includes footage of the World Trade Center site.",
   },
   2010: {
-    title: "Prestige and tax credits",
-    blurb: "Production booms on the back of state incentives, and television moves into the outer boroughs. Succession's glass towers, the Joker's Bronx staircase and Uncut Gems' Diamond District define the look.",
+    title: "Tax credits and television",
+    blurb: "Production grew under the state film tax credit, which began in 2004, and more television shot in Brooklyn and Queens. The Joker stairs in the Bronx and Uncut Gems' Diamond District are from this decade.",
   },
   2020: {
-    title: "The streaming city",
-    blurb: "In the Heights fills a Washington Heights pool and Only Murders haunts an Upper West Side co-op as prestige series treat the whole city as a standing set.",
+    title: "Streaming series",
+    blurb: "In the Heights filmed in Washington Heights, including Highbridge Pool. Only Murders in the Building uses an Upper West Side apartment house, the Belnord, as its exterior.",
   },
 };
 
@@ -372,7 +372,7 @@ function linksHtml(l) {
       .sort((a, b) => a.d - b.d)[0];
     const who = [...new Set(lived.homes.map((x) => x.who))];
     const whoTxt = who.length > 2 ? `${who.slice(0, 2).join(", ")} and ${who.length - 2} more` : who.join(" and ");
-    out.push(`<p>Where the characters lived: ${esc(whoTxt)}. ${h.kind === "exterior" ? "The building filmed as home" : "The nearest home in the story"} is ${fmtMi(h.d)} from this spot <span class="mi">(joined by dashed lines)</span>. <a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">See it on the homes map</a></p>`);
+    out.push(`<p>The homes map places ${esc(whoTxt)}. ${h.kind === "exterior" ? "The building filmed as their home" : "The nearest of their homes"} is ${fmtMi(h.d)} from this spot; dashed lines join them. <a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">See it on the homes map</a></p>`);
   }
   const set = LINKS.sets[String(l.id)];
   if (set) out.push(`<p>This theater is on the cinemas map too. <a href="${CINEMAS_URL}#t=${encodeURIComponent(set.id)}" target="_blank" rel="noopener">See the ${esc(set.name)}</a></p>`);
@@ -406,7 +406,7 @@ function clearLived() {
 
 function updateEra(count, homeCount = 0) {
   const era = ERAS[state.decade] || ERAS.all;
-  document.querySelector(".era-kicker").textContent = state.decade === "all" ? "The camera's eye" : `The ${state.decade}s`;
+  document.querySelector(".era-kicker").textContent = state.decade === "all" ? "1928 to now" : `The ${state.decade}s`;
   $("#era-title").textContent = era.title;
   $("#era-blurb").textContent = era.blurb;
   const label = state.decade === "all" ? "the full century" : `the ${state.decade}s`;
@@ -584,7 +584,7 @@ const PERMITS_NOTE = "New York City's shooting permits from January 2024 through
 function buildAboutContent() {
   const total = LOCS.length;
   $("#about-body").innerHTML = `
-    <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from the silent-era <em>Speedy</em> (1928) to the present. The timeline at the bottom lets you scrub through the decades to see where the camera pointed in the five boroughs.</p>
+    <p>A hand-built, searchable map of where movies and television have filmed in New York City, from the silent film Speedy (1928) to the present. The timeline at the bottom picks a decade.</p>
     <h3>What you are looking at</h3>
     <p>The map has five layers, which you turn on and off in the Layers panel:</p>
     <ul>
@@ -596,18 +596,18 @@ function buildAboutContent() {
     </ul>
     <p>The timeline buckets filming locations by release year and homes by the year the work came out. Works from before 1930 show only with every era selected. Search covers titles, characters, places and neighborhoods.</p>
     <h3>Why this is hard</h3>
-    <p>New York City's open Film Permits dataset only goes back to about 2011, so it cannot see <em>The French Connection</em>, <em>Breakfast at Tiffany's</em> or the postwar location pictures shot on its streets. The pre-2011 history is scattered across crowd-sourced databases, fan sites and books. This map assembles that history in one place.</p>
+    <p>New York City's open Film Permits dataset starts around 2011, so it has no record of The French Connection, Breakfast at Tiffany's or the postwar pictures shot on city streets. That history is spread across crowd-sourced databases, fan sites and books. This map collects it.</p>
     <h3>Method and limits</h3>
     <ul>
       <li>Coordinates are accurate to the block or building. A few early or demolished locations are approximate and flagged in their popups.</li>
-      <li>Only the five boroughs are included. Productions famously set in New York City but shot elsewhere are left off the map.</li>
-      <li>This is a curated selection of well-documented, well-known locations, not a complete index.</li>
-      <li>The "Filming now" layer plots ${PERMITS_NOTE}</li>
-      <li>The images in each popup are promotional posters and backdrops from The Movie Database, not frames of the actual filmed location. They are loaded from the public image service.</li>
+      <li>Only the five boroughs are included. Productions set in New York City but shot entirely elsewhere, like On the Waterfront, are left off. A few shot mostly elsewhere stay on the map for a real New York element, and their popups say what was shot where.</li>
+      <li>The locations are a curated selection of well-documented ones. Many filming sites are missing.</li>
+      <li>The permit layer plots ${PERMITS_NOTE}</li>
+      <li>The popup images are promotional posters and backdrops from The Movie Database. They are publicity art and don't show the filming location.</li>
     </ul>
     <h3>Two sibling maps</h3>
     <p>Where a film or show also appears on <a href="${HOMES_URL}">Fictional New Yorkers at home</a>, its popup names the characters, joins their homes to the camera with dashed lines and gives the distance between them. Every popup also says how many movie theaters were open in the city the year it came out, from <a href="${CINEMAS_URL}">When the lights went out</a>.</p>
-    <p>Full sources and assumptions are in the project's methodology document.</p>
+    <p>Sources and assumptions are in the project's methodology document.</p>
   `;
 }
 
