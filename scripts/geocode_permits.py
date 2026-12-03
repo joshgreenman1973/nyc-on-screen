@@ -23,8 +23,37 @@ SODA = "https://data.cityofnewyork.us/resource/tg4x-b46p.json"
 CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 SINCE = "2024-01-01T00:00:00"
 
-# Rough five-borough bounding box, used to reject bad geocodes.
-NYC_BOUNDS = (40.49, 40.92, -74.27, -73.68)  # lat_min, lat_max, lng_min, lng_max
+# Borough outlines (NYC Open Data gthc-hcne, simplified). Every geocode must land
+# inside the permit's own borough, with a ~300m margin for waterfront streets.
+# Without this check the Census geocoder put "West 48 Street & 6 Avenue, Manhattan"
+# in Sunset Park, Brooklyn, among 76 other cross-borough misses.
+from shapely.geometry import shape, Point
+_B = {f["properties"]["boro"]: shape(f["geometry"]).buffer(0.003)
+      for f in json.load(open(os.path.join(HERE, "boroughs.geojson")))["features"]}
+CITY = {"Manhattan": "New York", "Brooklyn": "Brooklyn", "Bronx": "Bronx",
+        "Queens": "Queens", "Staten Island": "Staten Island"}
+
+
+def in_borough(lat, lng, borough):
+    b = _B.get(borough)
+    return bool(b) and b.contains(Point(lng, lat))
+
+
+def _ordinal(n):
+    n = int(n)
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def normalize(street):
+    """'West 48 Street' -> 'W 48th St'; '6 Avenue' -> '6th Ave'."""
+    s = re.sub(r"\b(\d+)\b(?=\s+(Street|Avenue|Road|Place|Drive|Terrace|Lane|Court))",
+               lambda m: _ordinal(m.group(1)), street, flags=re.I)
+    for a, b in [("West ", "W "), ("East ", "E "), ("North ", "N "), ("South ", "S "),
+                 ("Street", "St"), ("Avenue", "Ave"), ("Road", "Rd"), ("Place", "Pl"),
+                 ("Boulevard", "Blvd"), ("Parkway", "Pkwy")]:
+        s = re.sub(r"\b" + a.strip() + r"\b", b.strip(), s, flags=re.I)
+    return s
 
 
 def soda(params):
@@ -46,7 +75,23 @@ def first_segment(parkingheld):
 
 
 def geocode(street, cross, borough):
-    addr = f"{street} & {cross}, {borough}, NY"
+    """Try the raw names, then normalized names with the postal city. Keep the
+    first result that falls inside the permit's borough; otherwise give up."""
+    ns, nc = normalize(street), normalize(cross)
+    tries = [f"{street} & {cross}, {borough}, NY",
+             f"{ns} & {nc}, {CITY.get(borough, borough)}, NY"]
+    if borough == "Manhattan":  # the Census file names Sixth Avenue only by its formal name
+        fix = lambda x: re.sub(r"^6th Ave$", "Avenue of the Americas", x)
+        if (fix(ns), fix(nc)) != (ns, nc):
+            tries.append(f"{fix(ns)} & {fix(nc)}, New York, NY")
+    for addr in tries:
+        hit = _census(addr)
+        if hit and in_borough(hit[0], hit[1], borough):
+            return hit
+    return None
+
+
+def _census(addr):
     params = {"address": addr, "benchmark": "Public_AR_Current", "format": "json"}
     url = CENSUS + "?" + urllib.parse.urlencode(params)
     for attempt in range(3):
@@ -58,9 +103,7 @@ def geocode(street, cross, borough):
                 return None
             c = matches[0]["coordinates"]
             lat, lng = float(c["y"]), float(c["x"])
-            if NYC_BOUNDS[0] <= lat <= NYC_BOUNDS[1] and NYC_BOUNDS[2] <= lng <= NYC_BOUNDS[3]:
-                return round(lat, 5), round(lng, 5)
-            return None
+            return round(lat, 5), round(lng, 5)
         except Exception:
             time.sleep(0.6 * (attempt + 1))
     return None
@@ -71,7 +114,7 @@ def main():
     rows = soda({
         "$where": f"eventtype='Shooting Permit' and startdatetime > '{SINCE}'",
         "$limit": "60000",
-        "$select": "parkingheld,borough,category",
+        "$select": "parkingheld,borough,category,startdatetime",
     })
     print("  got", len(rows), "permits")
 
@@ -91,12 +134,17 @@ def main():
         cache = json.load(open(CACHE_PATH))
         print("  loaded", len(cache), "cached geocodes")
 
+    # Re-check every cached geocode against the borough outlines; bad ones are redone.
+    for k in list(cache):
+        v = cache[k]
+        if v and not in_borough(v[0], v[1], k.split("|")[2]):
+            del cache[k]
     todo = [k for k in agg if "|".join(k) not in cache]
     print("  to geocode:", len(todo))
 
     done = 0
     lock_writes = 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         futs = {ex.submit(geocode, k[0], k[1], k[2]): k for k in todo}
         for fut in as_completed(futs):
             k = futs[fut]
@@ -131,6 +179,7 @@ def main():
             "permits_total": len(rows),
             "intersections_total": len(agg),
             "intersections_geocoded": hit,
+            "latest_permit": max((r.get("startdatetime", "") for r in rows), default="")[:10],
             "generated": time.strftime("%Y-%m-%d"),
         },
         "points": points,

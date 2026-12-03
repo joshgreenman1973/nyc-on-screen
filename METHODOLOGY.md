@@ -39,7 +39,7 @@ Each location popup shows a promotional poster or backdrop from The Movie Databa
 
 Coordinates were placed by hand against known addresses and landmarks, accurate to the block or building. For a small number of early or demolished locations the exact streetscape no longer exists (for example the *West Side Story* tenements cleared to build Lincoln Center); these are marked approximate and carry a note in their map popup.
 
-The free New York City GeoSearch geocoder (`geosearch.planninglabs.nyc`) was used to verify street addresses. It resolves street addresses cleanly but does not resolve intersections, which matters for the planned permit layer (see below).
+The free New York City GeoSearch geocoder (`geosearch.planninglabs.nyc`) was used to verify street addresses. It resolves street addresses cleanly but does not resolve intersections, so the permit layer uses a different geocoder (see below).
 
 ## What is included and excluded
 
@@ -57,13 +57,32 @@ The free New York City GeoSearch geocoder (`geosearch.planninglabs.nyc`) was use
 - **Block-level precision.** Coordinates locate the block or building, not the exact camera position.
 - **Release year, not shoot year.** The timeline buckets each location by the production's release year, which can trail the filming by a year or more.
 
+## The "Filming now" permit layer
+
+The toggle plots New York City's open Film Permits dataset (NYC Open Data `tg4x-b46p`): every shooting permit that starts on or after Jan. 1, 2024. The last refresh, on Dec. 3, 2026, found 12,258 permits; the latest starts Sept. 2, 2026, which is as far as the city has published.
+
+- The dataset records street segments as text ("WEST 48 STREET between 6 AVENUE and 7 AVENUE") and does not name the production. Each permit is placed at the first corner of its first segment, so a dot means filming activity on that block, by category, not a titled shoot.
+- Corners are geocoded with the free U.S. Census Bureau geocoder. Every result must fall inside the permit's own borough (city borough outlines, NYC Open Data `gthc-hcne`, with a margin of about 300 meters for waterfront streets). If the plain street names miss, the script retries with postal abbreviations and, in Manhattan, "Avenue of the Americas" for Sixth Avenue. A corner that still fails is left off.
+- 4,328 of 4,654 corners (93 percent) are placed.
+- Correction, Dec. 3, 2026: the first version of this layer (May 2026) had no borough check, and 76 corners, 509 permits, landed in the wrong borough. The busiest, West 48th Street and Sixth Avenue, was plotted at 48th Street and Sixth Avenue in Sunset Park, Brooklyn. All are fixed.
+- To refresh: `python3 scripts/geocode_permits.py` (uses a geocode cache in `data/permit-geocode-cache.json`).
+
+## Links to the sibling maps
+
+This is one of three maps that share a top bar: [Fictional New Yorkers at home](https://joshgreenman1973.github.io/nyc-fictional-homes/) (where characters lived) and [When the lights went out](https://joshgreenman1973.github.io/movie-theaters-nyc/) (a century of the city's movie theaters). `scripts/build_links.py` reads all three datasets and writes a small `data/links.json` into each repo.
+
+- **Titles on both this map and the homes map** (79 of them) are matched by name, ignoring a leading "The/A/An" and punctuation. A location's popup names the characters, draws their homes as white rings joined by dashed lines and gives the straight-line distance from the camera to the nearest home in the story.
+- **Theaters lit that year.** Each popup gives the number of movie theaters showing films in the city in the production's release year, by the cinemas map's own rule (opened by that year and not yet closed). The cinemas map in turn lists the filmed-in-New-York releases for whatever year it is showing.
+- **Theaters that were sets.** Two filming locations are themselves on the cinemas map, matched by hand on name and address: the Beekman (Annie Hall) and the United Palace (In the Heights).
+- Rerun `python3 nyc-on-screen/scripts/build_links.py` from the folder that holds all three repos after changing any of the datasets.
+
 ## Planned next (not yet built)
 
-- **The modern permit layer.** New York City's open Film Permits dataset (roughly 17,000 records from about 2011 to the present) plotted as a density layer. The dataset records street segments as text ("7 AVENUE between WEST 56 STREET and WEST 57 STREET") rather than coordinates, and it does not name the production, so it needs a geocoding pipeline and will appear as anonymous filming activity by category rather than titled points.
 - **A wider historical net.** Pulling and cleaning location data from crowd-sourced and reference sources to expand well beyond the canonical set.
+- **Older permits.** The permit dataset reaches back to about 2011; the layer uses 2024 on.
 
 ## Reproducibility
 
 The map is a static site: `index.html`, `styles.css`, `app.js` and `data/locations.json`. It uses Leaflet for mapping and free OpenStreetMap and CARTO tiles. There is no build step, no API key and no server. Open `index.html` through any web server to run it.
 
-*Last updated: 2026-05-20*
+*Last updated: 2026-12-03*

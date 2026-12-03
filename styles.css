@@ -28,10 +28,27 @@ html, body {
 
 #app {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   height: 100vh;
   height: 100dvh;
 }
+
+/* ---- The three sibling maps ---- */
+.trio { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; padding: 7px 22px;
+  font-size: 12px; background: #0b0b0d; border-bottom: 1px solid var(--line); }
+.trio-lbl { color: #6f6a60; }
+.trio a { color: var(--muted); text-decoration: none; }
+.trio a:hover { color: var(--gold); }
+.trio a.here { color: var(--text); font-weight: 600; }
+.popup-links { margin: 10px 16px 0; padding-top: 9px; border-top: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.45; color: #cfc7b8; }
+.popup-links p { margin: 0 0 6px; }
+.popup-links p:last-child { margin-bottom: 0; }
+.popup-links a { color: var(--gold); text-decoration: none; }
+.popup-links a:hover { text-decoration: underline; }
+.popup-links .mi { color: var(--muted); }
+.dot.home { background: transparent !important; border: 2px solid #f3f0e9; }
+.home-pin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f3f0e9; background: rgba(13,13,15,.85); }
 
 /* ---- Top bar ---- */
 .topbar {

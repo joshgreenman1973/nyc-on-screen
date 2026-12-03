@@ -54,6 +54,18 @@ const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">Open
 
 const state = { decade: "all", type: "all", query: "", playing: false, playTimer: null, permits: false };
 let LOCS = [];
+let LINKS = { lived: {}, lit: {}, lit_now: null, sets: {} }; // from scripts/build_links.py
+let linkLayer;
+const HOMES_URL = "https://joshgreenman1973.github.io/nyc-fictional-homes/";
+const CINEMAS_URL = "https://joshgreenman1973.github.io/movie-theaters-nyc/";
+// Same rule as build_links.py: lowercase, drop a leading article, keep letters and digits.
+const norm = (s) => String(s || "").toLowerCase().trim().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
+const miles = (a, b, c, d) => {
+  const R = 3958.8, r = Math.PI / 180;
+  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+const fmtMi = (m) => (m < 0.1 ? "less than a tenth of a mile" : `${m < 10 ? m.toFixed(1) : Math.round(m)} mile${m.toFixed(1) === "1.0" ? "" : "s"}`);
 let PERMITS = null;
 let map, markerLayer, permitLayer;
 const markerById = new Map();
@@ -67,6 +79,7 @@ async function init() {
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   L.tileLayer(TILE_URL, { attribution: TILE_ATTR, maxZoom: 19, subdomains: "abcd" }).addTo(map);
   permitLayer = L.layerGroup().addTo(map); // below the curated pins
+  linkLayer = L.layerGroup().addTo(map);
   markerLayer = L.layerGroup().addTo(map);
   setTimeout(() => map.invalidateSize(), 250);
 
@@ -80,10 +93,32 @@ async function init() {
     return;
   }
 
+  try {
+    const r = await fetch("data/links.json");
+    if (r.ok) LINKS = await r.json();
+  } catch (e) { /* the map works without the cross-links */ }
+
   buildScrubber();
   buildAboutContent();
   wireControls();
   render();
+  readHash();
+  window.addEventListener("hashchange", readHash);
+}
+
+// #q=Taxi%20Driver runs a search (links from the sibling maps land here)
+function readHash() {
+  const m = location.hash.match(/[#&]q=([^&]+)/);
+  if (!m) return;
+  const q = decodeURIComponent(m[1]);
+  $("#search").value = q;
+  state.query = q;
+  state.decade = "all";
+  highlightTicks();
+  render();
+  const hits = visibleLocs();
+  if (hits.length === 1) flyTo(hits[0]);
+  else if (hits.length) map.fitBounds(L.latLngBounds(hits.map((l) => [l.lat, l.lng])).pad(0.3), { maxZoom: 15 });
 }
 
 function decadeOf(year) { return Math.floor(year / 10) * 10; }
@@ -161,6 +196,8 @@ function render() {
     });
     const m = L.marker([l.lat, l.lng], { icon, title: `${l.title} (${l.year})` });
     m.bindPopup(popupHtml(l), { maxWidth: 300, minWidth: 230 });
+    m.on("popupopen", () => drawLived(l));
+    m.on("popupclose", clearLived);
     m.addTo(markerLayer);
     markerById.set(l.id, m);
   });
@@ -185,7 +222,52 @@ function popupHtml(l) {
       ${l.address ? `<p class="popup-addr">${esc(l.address)}${l.neighborhood ? ", " + esc(l.neighborhood) : ""} — ${esc(l.borough)}</p>` : ""}
       <p class="popup-scene">${esc(l.scene)}</p>
       ${l.note ? `<p class="popup-note">${esc(l.note)}</p>` : ""}
+      ${linksHtml(l)}
     </div>`;
+}
+
+/* ---- Links to the two sibling maps ---- */
+function linksHtml(l) {
+  const out = [];
+  const lived = LINKS.lived[norm(l.title)];
+  if (lived) {
+    const homes = lived.homes.filter((h) => h.kind !== "exterior");
+    const h = (homes.length ? homes : lived.homes)
+      .map((x) => ({ ...x, d: miles(l.lat, l.lng, x.lat, x.lon) }))
+      .sort((a, b) => a.d - b.d)[0];
+    const who = [...new Set(lived.homes.map((x) => x.who))];
+    const whoTxt = who.length > 2 ? `${who.slice(0, 2).join(", ")} and ${who.length - 2} more` : who.join(" and ");
+    out.push(`<p>Where the characters lived: ${esc(whoTxt)}. ${h.kind === "exterior" ? "The building filmed as home" : "The nearest home in the story"} is ${fmtMi(h.d)} from this spot <span class="mi">(the white rings on the map)</span>. <a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">See it on the homes map</a></p>`);
+  }
+  const set = LINKS.sets[String(l.id)];
+  if (set) out.push(`<p>This theater is on the cinemas map too. <a href="${CINEMAS_URL}#t=${encodeURIComponent(set.id)}" target="_blank" rel="noopener">See the ${esc(set.name)}</a></p>`);
+  const lit = LINKS.lit[String(l.year)];
+  if (lit != null && LINKS.lit_now != null) {
+    const verb = l.type === "tv" ? "premiered" : "came out";
+    out.push(`<p>When it ${verb} in ${l.year}, ${lit.toLocaleString("en-US")} movie theaters were showing films in New York City. ${l.year >= 2026 ? "" : `There are ${LINKS.lit_now} now. `}<a href="${CINEMAS_URL}#year=${l.year}" target="_blank" rel="noopener">See the city's screens in ${l.year}</a></p>`);
+  }
+  return out.length ? `<div class="popup-links">${out.join("")}</div>` : "";
+}
+
+function drawLived(l) {
+  clearLived();
+  const lived = LINKS.lived[norm(l.title)];
+  if (!lived) return;
+  lived.homes.forEach((h) => {
+    L.polyline([[l.lat, l.lng], [h.lat, h.lon]], { color: "#f3f0e9", weight: 1.2, opacity: 0.55, dashArray: "2 5", interactive: false }).addTo(linkLayer);
+    L.marker([h.lat, h.lon], {
+      icon: L.divIcon({ className: "", html: '<div class="home-pin"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }),
+      title: `${h.who}: ${h.addr}`,
+    })
+      .on("click", () => window.open(`${HOMES_URL}#${h.id}`, "_blank", "noopener"))
+      .addTo(linkLayer);
+  });
+  $("#home-legend").hidden = false;
+}
+
+function clearLived() {
+  linkLayer.clearLayers();
+  $("#home-legend").hidden = true;
 }
 
 function updateEra(count) {
@@ -262,7 +344,7 @@ function renderPermits() {
       .bindPopup(
         `<div class="popup"><h3 class="popup-title">${esc(p.street)} &amp; ${esc(p.cross)}</h3>
          <p class="popup-addr">${esc(p.boro)}</p>
-         <p class="popup-scene"><b>${p.n}</b> shooting permit${p.n === 1 ? "" : "s"} since 2024, mostly ${esc(String(p.cat).toLowerCase())}.</p></div>`,
+         <p class="popup-scene"><b>${p.n}</b> shooting permit${p.n === 1 ? "" : "s"} from January 2024 through September 2026, mostly ${esc(String(p.cat).toLowerCase())}.</p></div>`,
         { maxWidth: 260 }
       )
       .addTo(permitLayer);
@@ -343,6 +425,8 @@ function wireControls() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#about-modal").hidden = true; });
 }
 
+const PERMITS_NOTE = "New York City's shooting permits from January 2024 through Sept. 2, 2026, the latest the city has published (12,258 permits). Each permit is placed at the first street corner it lists, geocoded with the free U.S. Census Bureau geocoder and checked against the permit's borough; about 7 percent of corners could not be placed and are left off.";
+
 function buildAboutContent() {
   const total = LOCS.length;
   $("#about-body").innerHTML = `
@@ -355,9 +439,12 @@ function buildAboutContent() {
     <ul>
       <li>Coordinates are accurate to the block or building. A few early or demolished locations are approximate and flagged in their popups.</li>
       <li>Only the five boroughs are included. Productions famously set in New York City but shot elsewhere are left off the map.</li>
-      <li>This is a curated selection of well-documented, well-known locations, not a complete index. A wider historical net and the modern permit layer are planned next.</li>
+      <li>This is a curated selection of well-documented, well-known locations, not a complete index.</li>
+      <li>The "Filming now" layer plots ${PERMITS_NOTE}</li>
       <li>The images in each popup are promotional posters and backdrops from The Movie Database, not frames of the actual filmed location. They are loaded from the public image service.</li>
     </ul>
+    <h3>Two sibling maps</h3>
+    <p>Where a film or show also appears on <a href="${HOMES_URL}">Fictional New Yorkers at home</a>, its popup names the characters, draws their homes as white rings and gives the distance between the story's address and the camera. Every popup also says how many movie theaters were open in the city the year it came out, from <a href="${CINEMAS_URL}">When the lights went out</a>.</p>
     <p>Full sources and assumptions are in the project's methodology document.</p>
   `;
 }
