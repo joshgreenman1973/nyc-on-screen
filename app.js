@@ -291,10 +291,10 @@ function renderTheaters() {
     const litNow = t.o <= 2026 && t.g == null;
     const bright = state.decade !== "all" || litNow;
     L.circleMarker([t.lat, t.lng], {
-      radius: Math.max(2.5, Math.min(7, Math.sqrt(t.s || 300) / 7)),
+      radius: Math.max(2, Math.min(5, Math.sqrt(t.s || 300) / 9)),
       stroke: false,
-      fillColor: bright ? "#ff9a3c" : "#7a5634",
-      fillOpacity: bright ? 0.8 : 0.45,
+      fillColor: bright ? "#d8c6a5" : "#6b5d49",
+      fillOpacity: bright ? 0.5 : 0.4,
     })
       .bindPopup(() => theaterPopupHtml(t), { maxWidth: 260 })
       .addTo(theaterLayer);

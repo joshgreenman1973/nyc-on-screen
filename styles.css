@@ -215,7 +215,7 @@ html, body {
 .ring { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 2px solid; box-sizing: border-box; }
 .ring.film { border-color: var(--film); } .ring.tv { border-color: var(--tv); }
 .ring.book { border-color: #b9a3e3; } .ring.theater { border-color: #e58fa6; } .ring.comics { border-color: #7fd39a; }
-.dot.theater-lit { background: #ff9a3c; box-shadow: 0 0 6px rgba(255,154,60,.8); }
+.dot.theater-lit { background: #d8c6a5; opacity: .7; width: 8px; height: 8px; }
 .home-kind { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-left: 6px; }
 
 /* ---- Search results ---- */
