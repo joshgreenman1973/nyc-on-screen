@@ -100,6 +100,32 @@ def main():
         sets_c[tid].append({"t": l["title"], "year": l["year"], "scene": l["scene"]})
     out_c = {"films": films, "sets": sets_c}
 
+    # 4. Layers for the filming map, which is the hub: every placed fictional home
+    #    (film and TV on by default, books, stage and comics optional) and every
+    #    placeable theater. Slim records; full detail stays on the sibling maps.
+    PREC = {"address_in_work": "Address given in the work", "building_in_work": "Building or corner named in the work",
+            "creator_stated": "Address given by the creator", "screen_exterior": "Building shown on screen",
+            "block_inferred": "Street or block only", "neighborhood": "Neighborhood only", "invented": "Invented address"}
+    lay_h = []
+    for h in homes:
+        if h.get("lat") is None or h.get("precision") not in PREC:
+            continue
+        lay_h.append({"id": h["id"], "who": h["character"], "work": h["work"], "y": h.get("work_year"),
+                      "m": h["medium"], "k": h["kind"], "p": h["precision"], "lat": round(h["lat"], 5),
+                      "lon": round(h["lon"], 5), "a": h.get("address") or "", "nb": h.get("neighborhood") or "",
+                      "r": h.get("radius_m")})
+    lay_t = []
+    for t in theaters:
+        if t.get("lat") is None:
+            continue
+        lay_t.append({"id": t["id"], "n": t["name"], "lat": round(t["lat"], 5), "lng": round(t["lng"], 5),
+                      "o": t.get("opened"), "g": t.get("gone"), "now": bool(t.get("open_now")),
+                      "tl": bool(t.get("timeline")), "s": t.get("seats"), "b": t.get("borough")})
+    lay = {"prec": PREC, "homes": lay_h, "theaters": lay_t}
+    p = os.path.join(SCREEN, "data", "layers.json")
+    json.dump(lay, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"wrote {p} ({os.path.getsize(p):,} bytes): {len(lay_h)} homes, {len(lay_t)} theaters")
+
     for repo, data in ((HOMES, out_h), (SCREEN, out_s), (CINEMAS, out_c)):
         p = os.path.join(repo, "data", "links.json")
         json.dump(data, open(p, "w"), ensure_ascii=False, separators=(",", ":"))

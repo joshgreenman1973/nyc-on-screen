@@ -57,6 +57,18 @@ The free New York City GeoSearch geocoder (`geosearch.planninglabs.nyc`) was use
 - **Block-level precision.** Coordinates locate the block or building, not the exact camera position.
 - **Release year, not shoot year.** The timeline buckets each location by the production's release year, which can trail the filming by a year or more.
 
+## Layers (Dec. 3, 2026)
+
+This map is now the hub for three sibling maps. Five layers can be turned on and off:
+
+1. **Where it was filmed**: the curated filming locations described above. On by default.
+2. **Where film and TV characters lived**: 402 film and TV homes from [Fictional New Yorkers at home](https://joshgreenman1973.github.io/nyc-fictional-homes/), each with a cited source there. A ring marks the home the story gives; a filled ring marks the real building shown on screen as the home; a dashed ring marks a home known only to the street or neighborhood, or an invented address. On by default.
+3. **Where characters in books, plays and comics lived**: the other 464 homes from the same map. Off by default.
+4. **Movie theaters**: the 878 dated theaters from [When the lights went out](https://joshgreenman1973.github.io/movie-theaters-nyc/). In a decade view, a theater shows if it was showing films at any point in that decade, using that map's opening and closing years (which were extracted by AI from Cinema Treasures descriptions; see its methodology). Undated theaters are left off.
+5. **Shooting permits**: described below. Not tied to the timeline.
+
+The film/TV switch applies to the first two layers. The timeline buckets homes by the year their work came out, so works from before 1930 appear only in the every-era view. `scripts/build_links.py` writes the slim layer file, `data/layers.json`.
+
 ## The "Filming now" permit layer
 
 The toggle plots New York City's open Film Permits dataset (NYC Open Data `tg4x-b46p`): every shooting permit that starts on or after Jan. 1, 2024. The last refresh, on Dec. 3, 2026, found 12,258 permits; the latest starts Sept. 2, 2026, which is as far as the city has published.

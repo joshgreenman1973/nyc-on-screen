@@ -52,7 +52,21 @@ const ERAS = {
 const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_2r82_1_ae4e70b6166057bc41b89638";
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
-const state = { decade: "all", type: "all", query: "", playing: false, playTimer: null, permits: false };
+const state = {
+  decade: "all", type: "all", query: "", playing: false, playTimer: null,
+  layers: { filmed: true, screenhomes: true, otherhomes: false, theaters: false, permits: false },
+};
+let LAYERS = null; // data/layers.json: every fictional home and theater (from scripts/build_links.py)
+let homesLayer, theaterLayer;
+const homeMarkerById = new Map();
+const MEDIUM = {
+  film: { noun: "film", color: "#e8b84b", screen: true },
+  tv: { noun: "TV series", color: "#5fb0c9", screen: true },
+  book: { noun: "book", color: "#b9a3e3" },
+  theater: { noun: "play", color: "#e58fa6" },
+  comics: { noun: "comic", color: "#7fd39a" },
+};
+const SOFT_PREC = new Set(["block_inferred", "neighborhood", "invented"]);
 let LOCS = [];
 let LINKS = { lived: {}, lit: {}, lit_now: null, sets: {} }; // from scripts/build_links.py
 let linkLayer;
@@ -75,10 +89,12 @@ const $ = (sel) => document.querySelector(sel);
 init();
 
 async function init() {
-  map = L.map("map", { zoomControl: false, attributionControl: true }).setView([40.728, -73.965], 12);
+  map = L.map("map", { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([40.728, -73.965], 12);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   L.tileLayer(TILE_URL, { attribution: TILE_ATTR, maxZoom: 19, subdomains: "abcd" }).addTo(map);
   permitLayer = L.layerGroup().addTo(map); // below the curated pins
+  theaterLayer = L.layerGroup().addTo(map);
+  homesLayer = L.layerGroup().addTo(map);
   linkLayer = L.layerGroup().addTo(map);
   markerLayer = L.layerGroup().addTo(map);
   setTimeout(() => map.invalidateSize(), 250);
@@ -93,10 +109,13 @@ async function init() {
     return;
   }
 
-  try {
-    const r = await fetch("data/links.json");
-    if (r.ok) LINKS = await r.json();
-  } catch (e) { /* the map works without the cross-links */ }
+  const [links, layers] = await Promise.all([
+    fetch("data/links.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("data/layers.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  if (links) LINKS = links; // the map works without the cross-links
+  LAYERS = layers || { prec: {}, homes: [], theaters: [] };
+  if (window.matchMedia("(max-width: 760px)").matches) $("#layers").classList.add("closed");
 
   buildScrubber();
   buildAboutContent();
@@ -117,8 +136,9 @@ function readHash() {
   highlightTicks();
   render();
   const hits = visibleLocs();
-  if (hits.length === 1) flyTo(hits[0]);
-  else if (hits.length) map.fitBounds(L.latLngBounds(hits.map((l) => [l.lat, l.lng])).pad(0.3), { maxZoom: 15 });
+  const pts = hits.map((l) => [l.lat, l.lng]).concat(visibleHomes().map((h) => [h.lat, h.lon]));
+  if (hits.length === 1 && pts.length === 1) flyTo(hits[0]);
+  else if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.3), { maxZoom: 15 });
 }
 
 function decadeOf(year) { return Math.floor(year / 10) * 10; }
@@ -169,7 +189,35 @@ function setDecade(value) {
   render();
 }
 
+function inDecade(y) { return state.decade === "all" || (y != null && decadeOf(y) === Number(state.decade)); }
+
+function visibleHomes() {
+  const L1 = state.layers;
+  if (!LAYERS || (!L1.screenhomes && !L1.otherhomes)) return [];
+  const q = state.query.toLowerCase();
+  return LAYERS.homes.filter((h) => {
+    const screen = !!(MEDIUM[h.m] && MEDIUM[h.m].screen);
+    if (screen ? !L1.screenhomes : !L1.otherhomes) return false;
+    if (screen && state.type !== "all" && h.m !== state.type) return false;
+    if (!inDecade(h.y)) return false;
+    if (q && !`${h.who} ${h.work} ${h.a} ${h.nb} ${h.y}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+// Theaters the cinemas map has dated: in a decade, those showing films at some point in it.
+function visibleTheaters() {
+  if (!state.layers.theaters || !LAYERS) return [];
+  return LAYERS.theaters.filter((t) => {
+    if (!t.tl || t.o == null) return false;
+    if (state.decade === "all") return true;
+    const d = Number(state.decade);
+    return t.o <= d + 9 && !(t.g != null && t.g < d);
+  });
+}
+
 function visibleLocs() {
+  if (!state.layers.filmed) return [];
   return LOCS.filter((l) => {
     if (state.decade !== "all" && decadeOf(l.year) !== Number(state.decade)) return false;
     if (state.type !== "all" && l.type !== state.type) return false;
@@ -202,9 +250,84 @@ function render() {
     markerById.set(l.id, m);
   });
 
-  updateEra(locs.length);
-  updateReadout(locs.length);
-  if (state.query) renderResults(locs);
+  const homes = renderHomes();
+  const theaters = renderTheaters();
+  $("#n-filmed").textContent = state.layers.filmed ? locs.length : "";
+  $("#n-screenhomes").textContent = state.layers.screenhomes ? homes.filter((h) => MEDIUM[h.m].screen).length : "";
+  $("#n-otherhomes").textContent = state.layers.otherhomes ? homes.filter((h) => !MEDIUM[h.m].screen).length : "";
+  $("#n-theaters").textContent = state.layers.theaters ? theaters.length : "";
+  $("#theater-sub").textContent = state.decade === "all" ? "lit: open now; dim: closed" : `in the ${state.decade}s`;
+
+  updateEra(locs.length, homes.length);
+  updateReadout(locs.length, homes.length);
+  if (state.query) renderResults(locs, homes);
+}
+
+function renderHomes() {
+  homesLayer.clearLayers();
+  homeMarkerById.clear();
+  const homes = visibleHomes();
+  homes.forEach((h) => {
+    const md = MEDIUM[h.m] || MEDIUM.book;
+    const soft = SOFT_PREC.has(h.p);
+    const m = L.circleMarker([h.lat, h.lon], {
+      radius: md.screen ? 5 : 4,
+      color: md.color, weight: md.screen ? 2 : 1.6, opacity: 0.95,
+      dashArray: soft ? "3 3" : null,
+      fillColor: h.k === "exterior" ? md.color : "#0d0d0f",
+      fillOpacity: h.k === "exterior" ? 0.55 : 0.75,
+    });
+    m.bindPopup(() => homePopupHtml(h), { maxWidth: 300, minWidth: 230 });
+    m.addTo(homesLayer);
+    homeMarkerById.set(h.id, m);
+  });
+  return homes;
+}
+
+function renderTheaters() {
+  theaterLayer.clearLayers();
+  const ts = visibleTheaters();
+  ts.forEach((t) => {
+    const litNow = t.o <= 2026 && t.g == null;
+    const bright = state.decade !== "all" || litNow;
+    L.circleMarker([t.lat, t.lng], {
+      radius: Math.max(2.5, Math.min(7, Math.sqrt(t.s || 300) / 7)),
+      stroke: false,
+      fillColor: bright ? "#ff9a3c" : "#7a5634",
+      fillOpacity: bright ? 0.8 : 0.45,
+    })
+      .bindPopup(() => theaterPopupHtml(t), { maxWidth: 260 })
+      .addTo(theaterLayer);
+  });
+  return ts;
+}
+
+function homePopupHtml(h) {
+  const md = MEDIUM[h.m] || MEDIUM.book;
+  const prec = (LAYERS.prec || {})[h.p] || "";
+  const filmed = LOCS.filter((l) => norm(l.title) === norm(h.work));
+  const out = [];
+  if (filmed.length) {
+    const near = filmed.map((l) => ({ l, d: miles(h.lat, h.lon, l.lat, l.lng) })).sort((a, b) => a.d - b.d)[0];
+    out.push(`<p>${h.m === "film" || h.m === "tv" ? "It was" : "The screen version was"} filmed at ${filmed.length === 1 ? "one place" : filmed.length + " places"} on this map${h.p === "invented" ? "" : `; the nearest, ${esc(near.l.place)}, is ${fmtMi(near.d)} from this home`}. <a href="#q=${encodeURIComponent(filmed[0].title)}">Show where</a></p>`);
+  }
+  out.push(`<p><a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">The source and quote, on the homes map</a></p>`);
+  return `<div class="popup">
+    <h3 class="popup-title" style="margin-top:14px">${esc(h.who)}${h.k === "exterior" ? `<span class="home-kind">on screen</span>` : ""}</h3>
+    <p class="popup-place">${esc(h.work)}, ${md.noun}${h.y ? ` (${h.y})` : ""}</p>
+    <p class="popup-addr">${esc(h.a)}${h.nb ? ", " + esc(h.nb) : ""}</p>
+    <p class="popup-note">${esc(prec)}${SOFT_PREC.has(h.p) && h.r ? `; the mark is within about ${h.r >= 1000 ? (h.r / 1000).toFixed(1) + " km" : Math.round(h.r / 10) * 10 + " m"}` : ""}.</p>
+    <div class="popup-links">${out.join("")}</div>
+  </div>`;
+}
+
+function theaterPopupHtml(t) {
+  const span = t.g != null ? `${t.o} to ${t.g}` : `${t.o} to now`;
+  return `<div class="popup">
+    <h3 class="popup-title" style="margin-top:14px">${esc(t.n)}</h3>
+    <p class="popup-addr">Showing films ${span}${t.s ? ` · ${t.s.toLocaleString("en-US")} seats` : ""}</p>
+    <div class="popup-links"><p><a href="${CINEMAS_URL}#t=${encodeURIComponent(t.id)}" target="_blank" rel="noopener">See it on the cinemas map</a></p></div>
+  </div>`;
 }
 
 function popupHtml(l) {
@@ -237,7 +360,7 @@ function linksHtml(l) {
       .sort((a, b) => a.d - b.d)[0];
     const who = [...new Set(lived.homes.map((x) => x.who))];
     const whoTxt = who.length > 2 ? `${who.slice(0, 2).join(", ")} and ${who.length - 2} more` : who.join(" and ");
-    out.push(`<p>Where the characters lived: ${esc(whoTxt)}. ${h.kind === "exterior" ? "The building filmed as home" : "The nearest home in the story"} is ${fmtMi(h.d)} from this spot <span class="mi">(the white rings on the map)</span>. <a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">See it on the homes map</a></p>`);
+    out.push(`<p>Where the characters lived: ${esc(whoTxt)}. ${h.kind === "exterior" ? "The building filmed as home" : "The nearest home in the story"} is ${fmtMi(h.d)} from this spot <span class="mi">(joined by dashed lines)</span>. <a href="${HOMES_URL}#${h.id}" target="_blank" rel="noopener">See it on the homes map</a></p>`);
   }
   const set = LINKS.sets[String(l.id)];
   if (set) out.push(`<p>This theater is on the cinemas map too. <a href="${CINEMAS_URL}#t=${encodeURIComponent(set.id)}" target="_blank" rel="noopener">See the ${esc(set.name)}</a></p>`);
@@ -255,6 +378,7 @@ function drawLived(l) {
   if (!lived) return;
   lived.homes.forEach((h) => {
     L.polyline([[l.lat, l.lng], [h.lat, h.lon]], { color: "#f3f0e9", weight: 1.2, opacity: 0.55, dashArray: "2 5", interactive: false }).addTo(linkLayer);
+    if (state.layers.screenhomes) return;
     L.marker([h.lat, h.lon], {
       icon: L.divIcon({ className: "", html: '<div class="home-pin"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }),
       title: `${h.who}: ${h.addr}`,
@@ -262,35 +386,37 @@ function drawLived(l) {
       .on("click", () => window.open(`${HOMES_URL}#${h.id}`, "_blank", "noopener"))
       .addTo(linkLayer);
   });
-  $("#home-legend").hidden = false;
 }
 
 function clearLived() {
   linkLayer.clearLayers();
-  $("#home-legend").hidden = true;
 }
 
-function updateEra(count) {
+function updateEra(count, homeCount = 0) {
   const era = ERAS[state.decade] || ERAS.all;
   $("#era-kicker") && ($("#era-kicker").textContent = "The camera's eye");
   $("#era-title").textContent = era.title;
   $("#era-blurb").textContent = era.blurb;
   const label = state.decade === "all" ? "the full century" : `the ${state.decade}s`;
-  $("#era-stat").innerHTML = `<b>${count}</b> location${count === 1 ? "" : "s"} on the map for ${label}`;
+  const parts = [];
+  if (state.layers.filmed) parts.push(`<b>${count}</b> filming location${count === 1 ? "" : "s"}`);
+  if (state.layers.screenhomes || state.layers.otherhomes) parts.push(`<b>${homeCount}</b> character${homeCount === 1 ? "'s home" : "s' homes"}`);
+  $("#era-stat").innerHTML = parts.length ? `${parts.join(" and ")} on the map for ${label}` : `Turn on a layer to see ${label}`;
 }
 
-function updateReadout(count) {
+function updateReadout(count, homeCount = 0) {
   $("#readout-decade").textContent = state.decade === "all" ? "All eras" : `${state.decade}s`;
-  const filterNote = state.type === "all" ? "locations" : (state.type === "tv" ? "TV locations" : "film locations");
-  $("#readout-sub").textContent = `${count} ${filterNote}${state.query ? ` matching "${state.query}"` : ""}`;
+  const filterNote = state.type === "all" ? "filming locations" : (state.type === "tv" ? "TV filming locations" : "film locations");
+  $("#readout-sub").textContent = `${count} ${filterNote}, ${homeCount} homes${state.query ? ` matching "${state.query}"` : ""}`;
 }
 
 /* ---- Search results list ---- */
-function renderResults(locs) {
+function renderResults(locs, homes = []) {
   const box = $("#results");
   const list = $("#results-list");
   box.hidden = false;
-  $("#results-count").textContent = `${locs.length} result${locs.length === 1 ? "" : "s"}`;
+  const n = locs.length + homes.length;
+  $("#results-count").textContent = `${n} result${n === 1 ? "" : "s"}`;
   list.innerHTML = "";
   locs.slice(0, 60).forEach((l) => {
     const li = document.createElement("li");
@@ -298,6 +424,18 @@ function renderResults(locs) {
     li.innerHTML = `<div class="r-title">${esc(l.title)}<span class="r-year">${l.year}</span></div>
       <div class="r-place">${esc(l.place)} — ${esc(l.neighborhood || l.borough)}</div>`;
     li.addEventListener("click", () => flyTo(l));
+    list.appendChild(li);
+  });
+  homes.slice(0, 60).forEach((h) => {
+    const li = document.createElement("li");
+    li.className = "result-row";
+    li.innerHTML = `<div class="r-title">${esc(h.who)}<span class="r-year">${h.y || ""}</span><span class="home-kind">${h.k === "exterior" ? "on screen" : "home"}</span></div>
+      <div class="r-place">${esc(h.work)} — ${esc(h.a || h.nb)}</div>`;
+    li.addEventListener("click", () => {
+      map.flyTo([h.lat, h.lon], 16, { duration: 0.8 });
+      const m = homeMarkerById.get(h.id);
+      if (m) setTimeout(() => m.openPopup(), 650);
+    });
     list.appendChild(li);
   });
 }
@@ -310,27 +448,21 @@ function flyTo(l) {
 
 /* ---- Modern permit density layer ---- */
 async function togglePermits() {
-  state.permits = !state.permits;
-  const btn = $("#permits-btn");
-  btn.setAttribute("aria-pressed", String(state.permits));
-  $("#permit-legend").hidden = !state.permits;
-
-  if (state.permits && !PERMITS) {
-    btn.classList.add("is-loading");
+  if (state.layers.permits && !PERMITS) {
     try {
       const res = await fetch("data/permits.json");
       PERMITS = await res.json();
     } catch (e) {
       PERMITS = { points: [] };
     }
-    btn.classList.remove("is-loading");
   }
+  $("#n-permits").textContent = state.layers.permits && PERMITS ? PERMITS.points.reduce((a, p) => a + p.n, 0).toLocaleString("en-US") : "";
   renderPermits();
 }
 
 function renderPermits() {
   permitLayer.clearLayers();
-  if (!state.permits || !PERMITS) return;
+  if (!state.layers.permits || !PERMITS) return;
   PERMITS.points.forEach((p) => {
     const r = Math.min(22, 3.5 + Math.sqrt(p.n) * 1.7);
     L.circleMarker([p.lat, p.lng], {
@@ -417,7 +549,17 @@ function wireControls() {
     render();
   });
 
-  $("#permits-btn").addEventListener("click", togglePermits);
+  document.querySelectorAll("#layers input[data-layer]").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      state.layers[cb.dataset.layer] = cb.checked;
+      if (cb.dataset.layer === "permits") togglePermits();
+      else render();
+    });
+  });
+  $("#layers-toggle").addEventListener("click", () => {
+    const c = $("#layers").classList.toggle("closed");
+    $("#layers-toggle").setAttribute("aria-expanded", String(!c));
+  });
 
   $("#about-btn").addEventListener("click", () => ($("#about-modal").hidden = false));
   $("#about-close").addEventListener("click", () => ($("#about-modal").hidden = true));
@@ -432,7 +574,15 @@ function buildAboutContent() {
   $("#about-body").innerHTML = `
     <p>This is a hand-built, searchable map of where movies and television have filmed in New York City, from the silent-era <em>Speedy</em> (1928) to the present. The timeline at the bottom lets you scrub through the decades to see where the camera pointed in the five boroughs.</p>
     <h3>What you are looking at</h3>
-    <p>${total} canonical filming locations, each researched and geocoded to the block or building. Press play to move through the eras automatically, search for a title or neighborhood, or filter to film or television.</p>
+    <p>The map has five layers, which you turn on and off in the Layers panel:</p>
+    <ul>
+      <li><b>Where it was filmed.</b> ${total} canonical filming locations, each researched and placed at the block or building.</li>
+      <li><b>Where film and TV characters lived.</b> The homes of ${LAYERS.homes.filter((h) => MEDIUM[h.m] && MEDIUM[h.m].screen).length} film and TV characters, from <a href="${HOMES_URL}">Fictional New Yorkers at home</a>. A ring is the home the story gives. A filled ring is the real building shown on screen as the home, which is often somewhere else. A dashed ring means only the street or neighborhood is known, or the address is invented.</li>
+      <li><b>Where characters in books, plays and comics lived.</b> ${LAYERS.homes.filter((h) => !(MEDIUM[h.m] && MEDIUM[h.m].screen)).length} more homes from the same map. This layer is off when the page opens.</li>
+      <li><b>Movie theaters.</b> From <a href="${CINEMAS_URL}">When the lights went out</a>. For a decade, it shows the theaters that were showing films at some point in that decade. With every era showing, theaters still open are lit and closed ones are dim.</li>
+      <li><b>Shooting permits.</b> The city's shooting permits from January 2024 through September 2026.</li>
+    </ul>
+    <p>The timeline buckets filming locations by release year and homes by the year the work came out. Works from before 1930 show only with every era selected. Search covers titles, characters, places and neighborhoods.</p>
     <h3>Why this is hard</h3>
     <p>New York City's open Film Permits dataset only goes back to about 2011, so it cannot see <em>The French Connection</em>, <em>Breakfast at Tiffany's</em> or the postwar location pictures shot on its streets. The pre-2011 history is scattered across crowd-sourced databases, fan sites and books. This map assembles that history in one place.</p>
     <h3>Method and limits</h3>
@@ -444,7 +594,7 @@ function buildAboutContent() {
       <li>The images in each popup are promotional posters and backdrops from The Movie Database, not frames of the actual filmed location. They are loaded from the public image service.</li>
     </ul>
     <h3>Two sibling maps</h3>
-    <p>Where a film or show also appears on <a href="${HOMES_URL}">Fictional New Yorkers at home</a>, its popup names the characters, draws their homes as white rings and gives the distance between the story's address and the camera. Every popup also says how many movie theaters were open in the city the year it came out, from <a href="${CINEMAS_URL}">When the lights went out</a>.</p>
+    <p>Where a film or show also appears on <a href="${HOMES_URL}">Fictional New Yorkers at home</a>, its popup names the characters, joins their homes to the camera with dashed lines and gives the distance between them. Every popup also says how many movie theaters were open in the city the year it came out, from <a href="${CINEMAS_URL}">When the lights went out</a>.</p>
     <p>Full sources and assumptions are in the project's methodology document.</p>
   `;
 }

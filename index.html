@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>New York City on screen — a century of filming locations</title>
-  <meta name="description" content="A searchable map of where movies and television have filmed in New York City, from the silent era to today. Scrub through the decades to see where the camera pointed." />
+  <meta name="description" content="Where movies and television filmed in New York City, where their characters lived and which theaters were showing films, from the silent era to today." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23111'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23e8b84b' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23e8b84b'/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -31,16 +31,13 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div class="brand-text">
           <h1>New York City on screen</h1>
-          <p class="tagline">A century of filming locations, 1928 to today</p>
+          <p class="tagline">Where film and TV were shot, where their characters lived and where the city watched</p>
         </div>
       </div>
       <div class="topbar-actions">
         <div class="search">
-          <input id="search" type="search" placeholder="Search a film, show, place or neighborhood" autocomplete="off" aria-label="Search filming locations" />
+          <input id="search" type="search" placeholder="Search a film, show, character, place or neighborhood" autocomplete="off" aria-label="Search filming locations" />
         </div>
-        <button id="permits-btn" class="ghost-btn toggle-btn" type="button" aria-pressed="false">
-          <i class="toggle-dot"></i>Filming now
-        </button>
         <button id="about-btn" class="ghost-btn" type="button">About</button>
       </div>
     </header>
@@ -55,11 +52,16 @@
         <div class="era-stat" id="era-stat"></div>
       </aside>
 
-      <div class="legend" id="legend">
-        <span class="legend-item"><i class="dot film"></i>Film</span>
-        <span class="legend-item"><i class="dot tv"></i>Television</span>
-        <span class="legend-item home-legend" id="home-legend" hidden><i class="dot home"></i>A character's home</span>
-        <span class="legend-item permit-legend" id="permit-legend" hidden><i class="dot permit"></i>Shooting permits, Jan. 2024 to Sept. 2026</span>
+      <div class="layers" id="layers">
+        <button class="layers-head" id="layers-toggle" type="button" aria-expanded="true">Layers</button>
+        <div class="layers-body" id="layers-body">
+          <label class="lyr"><input type="checkbox" data-layer="filmed" checked /><span class="sw"><i class="dot film"></i><i class="dot tv"></i></span><span class="lyr-t">Where it was filmed <span class="lyr-sub">film, TV</span></span><em id="n-filmed"></em></label>
+          <label class="lyr"><input type="checkbox" data-layer="screenhomes" checked /><span class="sw"><i class="ring film"></i><i class="ring tv"></i></span><span class="lyr-t">Where film and TV characters lived</span><em id="n-screenhomes"></em></label>
+          <label class="lyr"><input type="checkbox" data-layer="otherhomes" /><span class="sw"><i class="ring book"></i><i class="ring theater"></i><i class="ring comics"></i></span><span class="lyr-t">Where characters in books, plays and comics lived</span><em id="n-otherhomes"></em></label>
+          <label class="lyr"><input type="checkbox" data-layer="theaters" /><span class="sw"><i class="dot theater-lit"></i></span><span class="lyr-t">Movie theaters showing films <span class="lyr-sub" id="theater-sub">then</span></span><em id="n-theaters"></em></label>
+          <label class="lyr"><input type="checkbox" data-layer="permits" /><span class="sw"><i class="dot permit"></i></span><span class="lyr-t">Shooting permits <span class="lyr-sub">Jan. 2024 to Sept. 2026</span></span><em id="n-permits"></em></label>
+          <p class="lyr-key">A ring is a character's home. A filled ring is the building shown on screen as the home. A dashed ring means only the street, the neighborhood or an invented address is known.</p>
+        </div>
       </div>
 
       <div class="results" id="results" hidden>
@@ -101,6 +103,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
