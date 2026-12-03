@@ -67,13 +67,22 @@ The toggle plots New York City's open Film Permits dataset (NYC Open Data `tg4x-
 - Correction, Dec. 3, 2026: the first version of this layer (May 2026) had no borough check, and 76 corners, 509 permits, landed in the wrong borough. The busiest, West 48th Street and Sixth Avenue, was plotted at 48th Street and Sixth Avenue in Sunset Park, Brooklyn. All are fixed.
 - To refresh: `python3 scripts/geocode_permits.py` (uses a geocode cache in `data/permit-geocode-cache.json`).
 
+## Corrections, Dec. 3, 2026
+
+A location-by-location check against published sources (AFI Catalog, Untapped Cities, movie-locations.com, On the Set of New York and others) found these errors, now fixed:
+
+- Wrong place: In the Heights (the United Palace hosted its premiere, not its filming; now the bodega corner at 175th Street and Audubon Avenue), Barefoot in the Park (filmed at 111 Waverly Place; 49 West 10th Street is the address on the facade), The Taking of Pelham One Two Three (the closed Court Street station in Brooklyn, not Manhattan), A Bronx Tale (30th Avenue in Astoria, Queens, standing in for Belmont), Coming to America (392 South 5th Street, Williamsburg), Succession (28 Liberty Street, not Hudson Yards), Léon: The Professional (71 East 97th Street), Manhattan Murder Mystery (200 East 78th Street), Klute (441 West 43rd Street), Spider-Man: Homecoming (43-25 43rd Street, Sunnyside; Forest Hills was the 2002 film), Notorious (St. James Place is in Clinton Hill), The Godfather (Vito's house is 110 Longfellow Avenue, not 120).
+- Wrong scene: Goodfellas at Neir's Tavern (the post-heist bar, not the Bamboo Lounge), Fame (the street dance is the title song, not "Hot Lunch Jam"), Crocodile Dundee (no fish tip), Midnight Cowboy ("improvised" is disputed).
+- Mostly shot elsewhere, now noted in the popup: King Kong (1933), Sleepless in Seattle, The Seven Year Itch's subway grate, Cloverfield, World Trade Center, 54, American Psycho, Night at the Museum, An Affair to Remember.
+- Pins more than 150 meters from their address, moved: 2001 Odyssey, the Manero house (221 79th Street), the French Connection chase (62nd Street on the West End line), the Tenenbaum house, Lenny's Pizza, Cafe Grumpy, Neir's, the Sophie's Choice house, the Castorini house, the Dog Day Afternoon bank, 135 and 55 Central Park West, the Bronx County Courthouse, Arlington Place, the Do the Right Thing block and the Beaver Building.
+
 ## Links to the sibling maps
 
 This is one of three maps that share a top bar: [Fictional New Yorkers at home](https://joshgreenman1973.github.io/nyc-fictional-homes/) (where characters lived) and [When the lights went out](https://joshgreenman1973.github.io/movie-theaters-nyc/) (a century of the city's movie theaters). `scripts/build_links.py` reads all three datasets and writes a small `data/links.json` into each repo.
 
 - **Titles on both this map and the homes map** (79 of them) are matched by name, ignoring a leading "The/A/An" and punctuation. A location's popup names the characters, draws their homes as white rings joined by dashed lines and gives the straight-line distance from the camera to the nearest home in the story.
 - **Theaters lit that year.** Each popup gives the number of movie theaters showing films in the city in the production's release year, by the cinemas map's own rule (opened by that year and not yet closed). The cinemas map in turn lists the filmed-in-New-York releases for whatever year it is showing.
-- **Theaters that were sets.** Two filming locations are themselves on the cinemas map, matched by hand on name and address: the Beekman (Annie Hall) and the United Palace (In the Heights).
+- **Theaters that were sets.** One filming location is itself on the cinemas map, matched by hand on name and address: the Beekman, where Alvy waits for Annie in Annie Hall.
 - Rerun `python3 nyc-on-screen/scripts/build_links.py` from the folder that holds all three repos after changing any of the datasets.
 
 ## Planned next (not yet built)

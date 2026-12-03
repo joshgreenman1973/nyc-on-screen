@@ -9,7 +9,7 @@ const ERAS = {
   },
   1930: {
     title: "The skyline speaks",
-    blurb: "Sound is new and cameras are heavy, so the city mostly arrives as a backdrop or a model. King Kong climbs a year-old Empire State Building. The real streets stay largely off limits.",
+    blurb: "Sound is new and cameras are heavy, so the city mostly arrives as a backdrop or a model. King Kong climbs a Hollywood model of the two-year-old Empire State Building. The real streets stay largely off limits.",
   },
   1940: {
     title: "The location revolution",

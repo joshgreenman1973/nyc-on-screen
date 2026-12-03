@@ -28,7 +28,6 @@ CINEMAS = os.path.join(ROOT, "movie-theaters-nyc")
 # theaters within a block of any camera position.
 SETS = {
     25: "306",   # Annie Hall, Beekman Theatre, 1254 Second Avenue
-    69: "44",    # In the Heights, United Palace, 4140 Broadway
 }
 
 
