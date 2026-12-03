@@ -192,7 +192,11 @@ button, input { font-family: inherit; }
   .trio { font-size: 12px; gap: 0 14px; }
   .trio-lbl { display: none; }
   .head { padding-bottom: 10px; }
-  .finding { font-size: 13.5px; }
+  .finding { display: none; } /* the era panel carries the counts on a phone */
+  .head h1 { font-size: 1.5rem; }
+  .leaflet-control-zoom { display: none; } /* pinch to zoom */
+  .layers.closed { width: auto; }
+  .layers.closed .layers-head { gap: 16px; }
   .head-tools { width: 100%; }
   .search { flex: 1; }
   .search input { width: 100%; }
