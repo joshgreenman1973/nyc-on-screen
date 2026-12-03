@@ -49,7 +49,11 @@ const ERAS = {
   },
 };
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_2r82_1_ae4e70b6166057bc41b89638";
+const TILE_KEY = "?key=cb1_2r82_1_ae4e70b6166057bc41b89638";
+const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png" + TILE_KEY;
+const LABEL_URL = "https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png" + TILE_KEY;
+// Colours come from the house-style tokens in styles.css.
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 const state = {
@@ -60,11 +64,11 @@ let LAYERS = null; // data/layers.json: every fictional home and theater (from s
 let homesLayer, theaterLayer;
 const homeMarkerById = new Map();
 const MEDIUM = {
-  film: { noun: "film", color: "#e8b84b", screen: true },
-  tv: { noun: "TV series", color: "#5fb0c9", screen: true },
-  book: { noun: "book", color: "#b9a3e3" },
-  theater: { noun: "play", color: "#e58fa6" },
-  comics: { noun: "comic", color: "#7fd39a" },
+  film: { noun: "film", color: tok("sun"), screen: true },
+  tv: { noun: "TV series", color: tok("cyan"), screen: true },
+  book: { noun: "book", color: tok("lilac") },
+  theater: { noun: "play", color: tok("rose") },
+  comics: { noun: "comic", color: tok("mint") },
 };
 const SOFT_PREC = new Set(["block_inferred", "neighborhood", "invented"]);
 let LOCS = [];
@@ -92,6 +96,11 @@ async function init() {
   map = L.map("map", { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([40.728, -73.965], 12);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   L.tileLayer(TILE_URL, { attribution: TILE_ATTR, maxZoom: 19, subdomains: "abcd" }).addTo(map);
+  // Street and place names sit above the data, faintly, so the dots read first.
+  map.createPane("labels");
+  map.getPane("labels").style.zIndex = 450;
+  map.getPane("labels").style.pointerEvents = "none";
+  L.tileLayer(LABEL_URL, { pane: "labels", maxZoom: 19, subdomains: "abcd", opacity: 0.45 }).addTo(map);
   permitLayer = L.layerGroup().addTo(map); // below the curated pins
   theaterLayer = L.layerGroup().addTo(map);
   homesLayer = L.layerGroup().addTo(map);
@@ -117,6 +126,9 @@ async function init() {
   LAYERS = layers || { prec: {}, homes: [], theaters: [] };
   if (window.matchMedia("(max-width: 760px)").matches) $("#layers").classList.add("closed");
 
+  const screenHomes = LAYERS.homes.filter((h) => MEDIUM[h.m] && MEDIUM[h.m].screen).length;
+  const lit = LAYERS.theaters.filter((t) => t.tl).length;
+  $("#finding").innerHTML = `<b>${LOCS.length}</b> places where film and television were shot in New York City since 1928, the <b>${screenHomes.toLocaleString("en-US")}</b> homes those stories gave their characters and <b>${lit.toLocaleString("en-US")}</b> movie theaters, open and closed, where New Yorkers watched.`;
   buildScrubber();
   buildAboutContent();
   wireControls();
@@ -161,7 +173,7 @@ function buildScrubber() {
   track.appendChild(allTick);
 
   DECADES.forEach((d) => {
-    track.appendChild(makeTick(String(d), `'${String(d).slice(2)}`, counts[d], max, false));
+    track.appendChild(makeTick(String(d), `${d}s`, counts[d], max, false));
   });
   highlightTicks();
 }
@@ -274,7 +286,7 @@ function renderHomes() {
       radius: md.screen ? 5 : 4,
       color: md.color, weight: md.screen ? 2 : 1.6, opacity: 0.95,
       dashArray: soft ? "3 3" : null,
-      fillColor: h.k === "exterior" ? md.color : "#0d0d0f",
+      fillColor: h.k === "exterior" ? md.color : tok("bg"),
       fillOpacity: h.k === "exterior" ? 0.55 : 0.75,
     });
     m.bindPopup(() => homePopupHtml(h), { maxWidth: 300, minWidth: 230 });
@@ -377,7 +389,7 @@ function drawLived(l) {
   const lived = LINKS.lived[norm(l.title)];
   if (!lived) return;
   lived.homes.forEach((h) => {
-    L.polyline([[l.lat, l.lng], [h.lat, h.lon]], { color: "#f3f0e9", weight: 1.2, opacity: 0.55, dashArray: "2 5", interactive: false }).addTo(linkLayer);
+    L.polyline([[l.lat, l.lng], [h.lat, h.lon]], { color: tok("fg"), weight: 1.2, opacity: 0.6, dashArray: "2 5", interactive: false }).addTo(linkLayer);
     if (state.layers.screenhomes) return;
     L.marker([h.lat, h.lon], {
       icon: L.divIcon({ className: "", html: '<div class="home-pin"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }),
@@ -394,7 +406,7 @@ function clearLived() {
 
 function updateEra(count, homeCount = 0) {
   const era = ERAS[state.decade] || ERAS.all;
-  $("#era-kicker") && ($("#era-kicker").textContent = "The camera's eye");
+  document.querySelector(".era-kicker").textContent = state.decade === "all" ? "The camera's eye" : `The ${state.decade}s`;
   $("#era-title").textContent = era.title;
   $("#era-blurb").textContent = era.blurb;
   const label = state.decade === "all" ? "the full century" : `the ${state.decade}s`;
@@ -467,10 +479,10 @@ function renderPermits() {
     const r = Math.min(22, 3.5 + Math.sqrt(p.n) * 1.7);
     L.circleMarker([p.lat, p.lng], {
       radius: r,
-      color: "#e2574c",
+      color: tok("vermilion"),
       weight: 0.6,
       opacity: 0.5,
-      fillColor: "#e2574c",
+      fillColor: tok("vermilion"),
       fillOpacity: 0.18,
     })
       .bindPopup(

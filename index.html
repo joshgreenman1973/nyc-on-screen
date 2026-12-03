@@ -8,15 +8,15 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23111'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23e8b84b' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23e8b84b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23111311'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23ffd23f' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23ffd23f'/%3E%3C/svg%3E" />
 </head>
 <body>
   <div id="app">
@@ -26,17 +26,14 @@
       <a class="here" aria-current="page">Where the cameras rolled</a>
       <a href="https://joshgreenman1973.github.io/movie-theaters-nyc/">Where New Yorkers watched</a>
     </nav>
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <div class="brand-text">
-          <h1>New York City on screen</h1>
-          <p class="tagline">Where film and TV were shot, where their characters lived and where the city watched</p>
-        </div>
+    <header class="head">
+      <div>
+        <h1>New York City on screen</h1>
+        <p class="finding" id="finding">Where film and television were shot in the five boroughs, where their characters lived and which movie theaters were open at the time.</p>
       </div>
-      <div class="topbar-actions">
+      <div class="head-tools">
         <div class="search">
-          <input id="search" type="search" placeholder="Search a film, show, character, place or neighborhood" autocomplete="off" aria-label="Search filming locations" />
+          <input id="search" type="search" placeholder="Search a title, character, place or neighborhood" autocomplete="off" aria-label="Search the map" />
         </div>
         <button id="about-btn" class="ghost-btn" type="button">About</button>
       </div>
@@ -103,6 +100,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
