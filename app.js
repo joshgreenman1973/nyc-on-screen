@@ -407,7 +407,7 @@ function updateEra(count, homeCount = 0) {
 function updateReadout(count, homeCount = 0) {
   $("#readout-decade").textContent = state.decade === "all" ? "All eras" : `${state.decade}s`;
   const filterNote = state.type === "all" ? "filming locations" : (state.type === "tv" ? "TV filming locations" : "film locations");
-  $("#readout-sub").textContent = `${count} ${filterNote}, ${homeCount} homes${state.query ? ` matching "${state.query}"` : ""}`;
+  $("#readout-sub").textContent = `${count} ${filterNote}, ${homeCount} fictional character${homeCount === 1 ? "'s home" : "s' homes"}${state.query ? ` matching "${state.query}"` : ""}`;
 }
 
 /* ---- Search results list ---- */
